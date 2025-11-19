@@ -1,4 +1,4 @@
-name: EB deploy master CICD
+name: EB deploy master CICD Pipeline
  
 on:
   push:
