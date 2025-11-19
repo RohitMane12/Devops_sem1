@@ -43,7 +43,11 @@
                     <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm">Login</a>
                     <a href="{% url 'register' %}" class="btn btn-warning btn-sm ms-2">Register</a>
                 {% endif %}
-                <a href="/admin/" class="btn btn-success btn-sm ms-3">Admin Dashboard</a>
+                {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-success btn-sm ms-3">Admin Dashboard</a>
+                {% else %}
+                      <!-- show login or request access button -->
+                {% endif %}
             </div>
         </div>
     </nav>

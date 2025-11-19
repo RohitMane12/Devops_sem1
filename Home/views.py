@@ -1,8 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Event
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
+from .forms import EventForm
+from django.contrib.admin.views.decorators import staff_member_required
 
 def home(request):
     events = Event.objects.all().order_by('-date')
@@ -38,3 +40,46 @@ def login_user(request):
 def logout_user(request):
     logout(request)
     return redirect('home')
+
+# Admin dashboard - list events
+@staff_member_required
+def admin_dashboard(request):
+    events = Event.objects.all().order_by('-date')
+    return render(request, 'home/admin/dashboard.html', {'events': events})
+
+# Create event
+@staff_member_required
+def create_event(request):
+    if request.method == 'POST':
+        form = EventForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Event created successfully.')
+            return redirect('admin_dashboard')
+    else:
+        form = EventForm()
+    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Create'})
+
+# Update event
+@staff_member_required
+def update_event(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    if request.method == 'POST':
+        form = EventForm(request.POST, request.FILES, instance=event)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Event updated successfully.')
+            return redirect('admin_dashboard')
+    else:
+        form = EventForm(instance=event)
+    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Update', 'event': event})
+
+# Delete event
+@staff_member_required
+def delete_event(request, pk):
+    event = get_object_or_404(Event, pk=pk)
+    if request.method == 'POST':
+        event.delete()
+        messages.success(request, 'Event deleted successfully.')
+        return redirect('admin_dashboard')
+    return render(request, 'home/admin/confirm_delete.html', {'event': event})
