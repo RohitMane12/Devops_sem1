@@ -1,28 +1,31 @@
 # Use official Python image
-FROM python:3.10-slim
+FROM python:3.11-slim
 
-# Set env variables
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 # Set work directory
 WORKDIR /app
 
-# Install dependencies
-COPY requirements.txt /app/
+# Install OS dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy project
-COPY . /app/
+COPY . .
 
-# Expose port
-EXPOSE 8000
-
-# Collect static files
+# Collect static files (if needed)
 RUN python manage.py collectstatic --noinput
 
-# Run migrations
-RUN python manage.py migrate
+# Expose port 8000
+EXPOSE 8000
 
-# Start server
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Start Gunicorn
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "EventAppDocker.wsgi:application"]
