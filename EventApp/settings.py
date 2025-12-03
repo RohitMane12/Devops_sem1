@@ -26,7 +26,8 @@ SECRET_KEY = 'django-insecure-py98zhn(j_v4-&8qsbq4h5k_vct7t3jr45n04h(eu31e@uq-%6
 DEBUG = True
 
 ALLOWED_HOSTS = ['test-env.eba-38mh34vh.us-east-1.elasticbeanstalk.com',
-                 '8a6491b113e24e079d049b1e7079191d.vfs.cloud9.us-east-1.amazonaws.com']
+                 '8a6491b113e24e079d049b1e7079191d.vfs.cloud9.us-east-1.amazonaws.com',
+                 'Project1-env.eba-jritf7p3.us-east-1.elasticbeanstalk.com']
 
 
 # Application definition
