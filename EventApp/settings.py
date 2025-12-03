@@ -136,6 +136,7 @@ MEDIA_URL = '/media/'
 CSRF_TRUSTED_ORIGINS = [
     'https://8a6491b113e24e079d049b1e7079191d.vfs.cloud9.us-east-1.amazonaws.com',
     'https://test-env.eba-38mh34vh.us-east-1.elasticbeanstalk.com',
+    'http://project1-env.eba-jritf7p3.us-east-1.elasticbeanstalk.com',
 ]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

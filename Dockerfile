@@ -25,7 +25,7 @@ COPY . .
 RUN python manage.py collectstatic --noinput
 
 # Expose port 8000
-EXPOSE 8000
+EXPOSE 8080
 
 # Start Gunicorn
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "EventApp.wsgi:application"]
