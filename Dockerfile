@@ -28,4 +28,4 @@ RUN python manage.py collectstatic --noinput
 EXPOSE 8000
 
 # Start Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "EventAppDocker.wsgi:application"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "EventApp.wsgi:application"]

@@ -1,0 +1,1 @@
+web: gunicorn EventApp.wsgi:application
