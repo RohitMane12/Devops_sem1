@@ -22,11 +22,11 @@ jobs:
         run: |
           docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
         # upload image as artifact (optional)
-      - name: Upload image artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: docker-image
-          path: mydjangoapp-image.tar.gz
+      # - name: Upload image artifact
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: docker-image
+      #     path: mydjangoapp-image.tar.gz
 
 
   deploy:
