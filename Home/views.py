@@ -6,11 +6,13 @@ from django.contrib import messages
 from .forms import EventForm
 from django.contrib.admin.views.decorators import staff_member_required
 
+@require_GET
 def home(request):
     events = Event.objects.all().order_by('-date')
     return render(request, 'home.html', {'events': events})
 
 # User registration
+@require_http_methods(["GET", "POST"])
 def register(request):
     if request.method == "POST":
         username = request.POST['username']
@@ -24,6 +26,7 @@ def register(request):
     return render(request, 'register.html')
 
 # User login
+@require_http_methods(["GET", "POST"])
 def login_user(request):
     if request.method == "POST":
         username = request.POST['username']
@@ -37,18 +40,21 @@ def login_user(request):
     return render(request, 'login.html')
 
 # Logout
+@require_GET
 def logout_user(request):
     logout(request)
     return redirect('home')
 
 # Admin dashboard - list events
 @staff_member_required
+@require_GET
 def admin_dashboard(request):
     events = Event.objects.all().order_by('-date')
     return render(request, 'home/admin/dashboard.html', {'events': events})
 
 # Create event
 @staff_member_required
+@require_http_methods(["GET", "POST"])
 def create_event(request):
     if request.method == 'POST':
         form = EventForm(request.POST, request.FILES)
@@ -62,6 +68,7 @@ def create_event(request):
 
 # Update event
 @staff_member_required
+@require_http_methods(["GET", "POST"])
 def update_event(request, pk):
     event = get_object_or_404(Event, pk=pk)
     if request.method == 'POST':
@@ -76,6 +83,7 @@ def update_event(request, pk):
 
 # Delete event
 @staff_member_required
+@require_http_methods(["GET", "POST"])
 def delete_event(request, pk):
     event = get_object_or_404(Event, pk=pk)
     if request.method == 'POST':
