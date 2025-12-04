@@ -20,8 +20,8 @@ jobs:
       - name: Save Docker image as artifact
         run: |
           docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
-	
-	      #optional
+
+      # optional
       # - name: Upload image artifact
       #   uses: actions/upload-artifact@v4
       #   with:
@@ -33,7 +33,7 @@ jobs:
     name: SonarCloud Code Analysis
     needs: build
     runs-on: ubuntu-latest
-    continue-on-error: true     # <---- THIS MAKES SURE FAILURE DOES NOT STOP DEPLOYMENT
+    continue-on-error: true
 
     steps:
       - name: Checkout code
@@ -59,14 +59,14 @@ jobs:
 
   deploy:
     name: Deploy to Elastic Beanstalk
-    needs: [build, sonarcloud]   # <---- DEPENDS ON BOTH BUT SONAR WON'T BLOCK
+    needs: [build, sonarcloud]
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-	
-	    #optional
+      uses: actions/checkout@v4
+
+      # optional
       # - name: Download Docker image artifact
       #   uses: actions/download-artifact@v4
       #   with:
