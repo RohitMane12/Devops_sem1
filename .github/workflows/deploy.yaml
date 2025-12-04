@@ -15,13 +15,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Docker image
-        run: |
-          docker build -t mydjangoapp-image .
+        run: docker build -t mydjangoapp-image .
 
       - name: Save Docker image as artifact
-        run: |
-          docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
-        # upload image as artifact (optional)
+        run: docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
+	
+	      #optional
       # - name: Upload image artifact
       #   uses: actions/upload-artifact@v4
       #   with:
@@ -29,25 +28,51 @@ jobs:
       #     path: mydjangoapp-image.tar.gz
 
 
-  deploy:
-    name: Deploy to Elastic Beanstalk
-    needs: build     # ensures Stage 1 completes before Stage 2
+  sonarcloud:
+    name: SonarCloud Code Analysis
+    needs: build
     runs-on: ubuntu-latest
+    continue-on-error: true     # <---- THIS MAKES SURE FAILURE DOES NOT STOP DEPLOYMENT
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Download saved Docker image artifact (optional)
+      - name: Set up JDK (required for SonarScanner)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v2
+        with:
+          args: >
+            -Dsonar.projectKey=RohitMane1208_Devops_sem1
+            -Dsonar.organization=rohitmane1208
+            -Dsonar.python.version=3.11
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+
+  deploy:
+    name: Deploy to Elastic Beanstalk
+    needs: [build, sonarcloud]   # <---- DEPENDS ON BOTH BUT SONAR WON'T BLOCK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+	
+	    #optional
       # - name: Download Docker image artifact
       #   uses: actions/download-artifact@v4
       #   with:
       #     name: docker-image
-      #     path: .
 
       - name: Prepare deployment package
-        run: |
-          zip -r application.zip . -x "*.git*" "*.github*" "*.tar.gz"
+        run: zip -r application.zip . -x "*.git*" "*.github*" "*.tar.gz"
 
       - name: Deploy to Elastic Beanstalk
         uses: einaregilsson/beanstalk-deploy@v22
