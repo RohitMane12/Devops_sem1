@@ -1,39 +1,31 @@
-name: EB deploy master CICD Pipeline update
- 
+name: EB Docker Deploy CICD Pipeline
+
 on:
   push:
     branches:
       - master
- 
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
- 
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
- 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
- 
-      - name: Install dependencies
+
+      # Package only what EB needs for Docker
+      - name: Prepare deployment package
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
- 
-      - name: Zip application
-        run: zip -r application.zip . -x "*.git*"
- 
+          zip -r application.zip . -x "*.git*" "*.github*"
+
       - name: EB deploy
         uses: einaregilsson/beanstalk-deploy@v22
         with:
           aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws_session_token: ${{ secrets.AWS_SESSION_TOKEN }}
-          application_name: project
-          environment_name: test-env
+          application_name: EventApp
+          environment_name: Project1-env
           version_label: v-${{ github.run_number }}
           region: us-east-1
           deployment_package: application.zip
