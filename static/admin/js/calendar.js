@@ -5,7 +5,6 @@ depends on core.js for utility functions like removeChildren or quickElement
 */
 'use strict';
 {
-    // CalendarNamespace -- Provides a collection of HTML calendar-related helper functions
     const CalendarNamespace = {
         monthsOfYear: [
             gettext('January'),
@@ -49,130 +48,99 @@ depends on core.js for utility functions like removeChildren or quickElement
             return (((year % 4) === 0) && ((year % 100) !== 0 ) || ((year % 400) === 0));
         },
         getDaysInMonth: function(month, year) {
-            let days;
-            if (month === 1 || month === 3 || month === 5 || month === 7 || month === 8 || month === 10 || month === 12) {
-                days = 31;
+            const monthDays = {1:31,2:28,3:31,4:30,5:31,6:30,7:31,8:31,9:30,10:31,11:30,12:31};
+            if (month === 2 && CalendarNamespace.isLeapYear(year)) {
+                return 29;
             }
-            else if (month === 4 || month === 6 || month === 9 || month === 11) {
-                days = 30;
-            }
-            else if (month === 2 && CalendarNamespace.isLeapYear(year)) {
-                days = 29;
-            }
-            else {
-                days = 28;
-            }
-            return days;
+            return monthDays[month] || 28;
         },
-        draw: function(month, year, div_id, callback, selected) { // month = 1-12, year = 1-9999
+        draw: function(month, year, div_id, callback, selected) {
+            month = parseInt(month);
+            year = parseInt(year);
+
             const today = new Date();
             const todayDay = today.getDate();
             const todayMonth = today.getMonth() + 1;
             const todayYear = today.getFullYear();
-            let todayClass = '';
 
-            // Use UTC functions here because the date field does not contain time
-            // and using the UTC function variants prevent the local time offset
-            // from altering the date, specifically the day field.  For example:
-            //
-            // ```
-            // var x = new Date('2013-10-02');
-            // var day = x.getDate();
-            // ```
-            //
-            // The day variable above will be 1 instead of 2 in, say, US Pacific time
-            // zone.
-            let isSelectedMonth = false;
-            if (typeof selected !== 'undefined') {
-                isSelectedMonth = (selected.getUTCFullYear() === year && (selected.getUTCMonth() + 1) === month);
-            }
-
-            month = parseInt(month);
-            year = parseInt(year);
             const calDiv = document.getElementById(div_id);
             removeChildren(calDiv);
+
             const calTable = document.createElement('table');
             quickElement('caption', calTable, CalendarNamespace.monthsOfYear[month - 1] + ' ' + year);
             const tableBody = quickElement('tbody', calTable);
 
-            // Draw days-of-week header
-            let tableRow = quickElement('tr', tableBody);
-            for (let i = 0; i < 7; i++) {
-                quickElement('th', tableRow, CalendarNamespace.daysOfWeek[(i + CalendarNamespace.firstDayOfWeek) % 7]);
+            const isSelectedMonth = selected instanceof Date &&
+                selected.getUTCFullYear() === year &&
+                (selected.getUTCMonth() + 1) === month;
+
+            function createHeader() {
+                const headerRow = quickElement('tr', tableBody);
+                for (let i = 0; i < 7; i++) {
+                    quickElement('th', headerRow, CalendarNamespace.daysOfWeek[(i + CalendarNamespace.firstDayOfWeek) % 7]);
+                }
             }
+
+            function createBlankCells(row, count) {
+                for (let i = 0; i < count; i++) {
+                    const cell = quickElement('td', row, ' ');
+                    cell.className = 'nonday';
+                }
+            }
+
+            function createDayCell(row, day) {
+                let cellClass = '';
+                if (day === todayDay && month === todayMonth && year === todayYear) {
+                    cellClass = 'today';
+                }
+                if (isSelectedMonth && day === selected.getUTCDate()) {
+                    cellClass = cellClass ? cellClass + ' selected' : 'selected';
+                }
+
+                const cell = quickElement('td', row, '', 'class', cellClass);
+                const link = quickElement('a', cell, day, 'href', '#');
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    callback(year, month, day);
+                });
+            }
+
+            createHeader();
 
             const startingPos = new Date(year, month - 1, 1 - CalendarNamespace.firstDayOfWeek).getDay();
             const days = CalendarNamespace.getDaysInMonth(month, year);
 
-            let nonDayCell;
+            let tableRow = quickElement('tr', tableBody);
+            createBlankCells(tableRow, startingPos);
 
-            // Draw blanks before first of month
-            tableRow = quickElement('tr', tableBody);
-            for (let i = 0; i < startingPos; i++) {
-                nonDayCell = quickElement('td', tableRow, ' ');
-                nonDayCell.className = "nonday";
-            }
-
-            function calendarMonth(y, m) {
-                function onClick(e) {
-                    e.preventDefault();
-                    callback(y, m, this.textContent);
-                }
-                return onClick;
-            }
-
-            // Draw days of month
             let currentDay = 1;
             for (let i = startingPos; currentDay <= days; i++) {
                 if (i % 7 === 0 && currentDay !== 1) {
                     tableRow = quickElement('tr', tableBody);
                 }
-                if ((currentDay === todayDay) && (month === todayMonth) && (year === todayYear)) {
-                    todayClass = 'today';
-                } else {
-                    todayClass = '';
-                }
-
-                // use UTC function; see above for explanation.
-                if (isSelectedMonth && currentDay === selected.getUTCDate()) {
-                    if (todayClass !== '') {
-                        todayClass += " ";
-                    }
-                    todayClass += "selected";
-                }
-
-                const cell = quickElement('td', tableRow, '', 'class', todayClass);
-                const link = quickElement('a', cell, currentDay, 'href', '#');
-                link.addEventListener('click', calendarMonth(year, month));
+                createDayCell(tableRow, currentDay);
                 currentDay++;
             }
 
-            // Draw blanks after end of month (optional, but makes for valid code)
             while (tableRow.childNodes.length < 7) {
-                nonDayCell = quickElement('td', tableRow, ' ');
-                nonDayCell.className = "nonday";
+                const cell = quickElement('td', tableRow, ' ');
+                cell.className = 'nonday';
             }
 
             calDiv.appendChild(calTable);
         }
     };
 
-    // Calendar -- A calendar instance
     function Calendar(div_id, callback, selected) {
-        // div_id (string) is the ID of the element in which the calendar will
-        //     be displayed
-        // callback (string) is the name of a JavaScript function that will be
-        //     called with the parameters (year, month, day) when a day in the
-        //     calendar is clicked
         this.div_id = div_id;
         this.callback = callback;
-        this.today = new Date();
-        this.currentMonth = this.today.getMonth() + 1;
-        this.currentYear = this.today.getFullYear();
-        if (typeof selected !== 'undefined') {
-            this.selected = selected;
-        }
+        const today = new Date();
+        this.today = today;
+        this.currentMonth = today.getMonth() + 1;
+        this.currentYear = today.getFullYear();
+        if (selected) this.selected = selected;
     }
+
     Calendar.prototype = {
         drawCurrent: function() {
             CalendarNamespace.draw(this.currentMonth, this.currentYear, this.div_id, this.callback, this.selected);
@@ -180,19 +148,14 @@ depends on core.js for utility functions like removeChildren or quickElement
         drawDate: function(month, year, selected) {
             this.currentMonth = month;
             this.currentYear = year;
-
-            if(selected) {
-                this.selected = selected;
-            }
-
+            if (selected) this.selected = selected;
             this.drawCurrent();
         },
         drawPreviousMonth: function() {
             if (this.currentMonth === 1) {
                 this.currentMonth = 12;
                 this.currentYear--;
-            }
-            else {
+            } else {
                 this.currentMonth--;
             }
             this.drawCurrent();
@@ -201,8 +164,7 @@ depends on core.js for utility functions like removeChildren or quickElement
             if (this.currentMonth === 12) {
                 this.currentMonth = 1;
                 this.currentYear++;
-            }
-            else {
+            } else {
                 this.currentMonth++;
             }
             this.drawCurrent();
@@ -216,6 +178,7 @@ depends on core.js for utility functions like removeChildren or quickElement
             this.drawCurrent();
         }
     };
+
     window.Calendar = Calendar;
     window.CalendarNamespace = CalendarNamespace;
 }
