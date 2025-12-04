@@ -6,19 +6,50 @@ on:
       - master
 
 jobs:
-  deploy:
+  build:
+    name: Build Docker Image
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Package only what EB needs for Docker
+      - name: Build Docker image
+        run: |
+          docker build -t mydjangoapp-image .
+
+      - name: Save Docker image as artifact
+        run: |
+          docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
+        # upload image as artifact (optional)
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image
+          path: mydjangoapp-image.tar.gz
+
+
+  deploy:
+    name: Deploy to Elastic Beanstalk
+    needs: build     # ensures Stage 1 completes before Stage 2
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Download saved Docker image artifact (optional)
+      - name: Download Docker image artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-image
+          path: .
+
       - name: Prepare deployment package
         run: |
-          zip -r application.zip . -x "*.git*" "*.github*"
+          zip -r application.zip . -x "*.git*" "*.github*" "*.tar.gz"
 
-      - name: EB deploy
+      - name: Deploy to Elastic Beanstalk
         uses: einaregilsson/beanstalk-deploy@v22
         with:
           aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
