@@ -1,4 +1,4 @@
-name: EB Docker Deploy CICD Pipeline
+name: EB Docker SonarCloud Deploy CICD Pipeline
 
 on:
   push:
