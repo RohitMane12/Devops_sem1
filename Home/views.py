@@ -6,6 +6,7 @@ from django.contrib import messages
 from .forms import EventForm
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from datetime import date
 
 @require_GET
 def home(request):
@@ -65,7 +66,7 @@ def create_event(request):
             return redirect('admin_dashboard')
     else:
         form = EventForm()
-    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Create'})
+    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Create', 'today_date': date.today()})
 
 # Update event
 @staff_member_required
@@ -80,7 +81,7 @@ def update_event(request, pk):
             return redirect('admin_dashboard')
     else:
         form = EventForm(instance=event)
-    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Update', 'event': event})
+    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Update', 'event': event, 'today_date': date.today()})
 
 # Delete event
 @staff_member_required
