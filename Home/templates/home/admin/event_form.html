@@ -33,7 +33,7 @@
       <div class="col-md-4">
         {% if event and event.image %}
           <p>Current Image:</p>
-          <img src="{{ event.image.url }}" class="img-fluid" style="object-fit:cover; height:200px;">
+          <img src="{{ event.image.url }}" class="img-fluid" style="object-fit:cover; height:200px;" alt="{{ event.title }}">
         {% endif %}
       </div>
     </div>
