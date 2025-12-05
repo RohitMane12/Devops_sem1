@@ -46,7 +46,7 @@ jobs:
           java-version: "17"
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@f8c4f174bc569338e0d59a94601f7cd4fe5a5e91 #v2
+        uses: SonarSource/sonarcloud-github-action@v2
         with:
           args: >
             -Dsonar.projectKey=RohitMane1208_Devops_sem1
