@@ -53,6 +53,7 @@ jobs:
             -Dsonar.organization=rohitmane1208
             -Dsonar.python.version=3.11
             -Dsonar.exclusions=static/admin/**
+            -Dsonar.coverage.exclusions=**/settings.py, **/wsgi.py, **/asgi.py, **/manage.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
