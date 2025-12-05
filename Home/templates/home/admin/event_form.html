@@ -20,7 +20,7 @@
             <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
             {# Add min attribute only to date field #}
             {% if field.name == "date" %}
-              {{ field|add_attrs:"min:"|add_attrs:today_date }}
+              {{ field|add_attrs:"min:"|add_attrs:today_date}}
             {% else %}
             {{ field }}
             {% if field.help_text %}
