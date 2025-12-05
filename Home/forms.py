@@ -1,5 +1,6 @@
 from django import forms
 from .models import Event
+from datetime import date
 
 class EventForm(forms.ModelForm):
     class Meta:
