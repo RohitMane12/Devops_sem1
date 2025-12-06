@@ -144,7 +144,7 @@ jobs:
   # -------------------------------------------------
   owasp-zap:
     name: OWASP ZAP Security Scan
-    needs: docker-image
+    needs: Deploy to Elastic Beanstalk
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
