@@ -159,7 +159,7 @@ jobs:
       - name: OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.10.0
         with:
-          target: "http://project1-env.eba-jritf7p3.us-east-1.elasticbeanstalk.com/"
+          target: 'http://project1-env.eba-jritf7p3.us-east-1.elasticbeanstalk.com/'
           allow_issue_writing: false
 
       - name: Upload ZAP Report
