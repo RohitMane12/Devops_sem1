@@ -15,7 +15,7 @@ def home(request):
     return render(request, 'home.html', {'events': events})
 
 # User registration
-@require_http_methods(["GET", "POST"])
+@require_http_methods(["GET"])
 def register(request):
     if request.method == "POST":
         username = request.POST.get('username', '').strip()
