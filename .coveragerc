@@ -1,0 +1,6 @@
+[run]
+source = Home
+
+[report]
+omit =
+    */migrations/*

@@ -9,3 +9,8 @@ boto3==1.34.30
 django-storages==1.14.3
 whitenoise==6.6.0
 gunicorn
+pylint
+pylint-django
+pytest
+pytest-django
+coverage
