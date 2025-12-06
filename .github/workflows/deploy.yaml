@@ -53,16 +53,16 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest pytest-django coverage
+        run: pip install -r requirements.txt
 
-      - name: Run Pytest with coverage
-        run: |
-          coverage run -m pytest
-          coverage report -m
-          coverage xml  # optional if you want SonarCloud to use it
+      - name: Run pytest
+        run: pytest
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: ignore
 
   # -------------------------------------------------
   # 2) SONARCLOUD ANALYSIS (moved above Docker build)
