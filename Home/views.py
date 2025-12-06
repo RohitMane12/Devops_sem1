@@ -8,6 +8,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from datetime import date
 
+# Home page - list events
 @require_GET
 def home(request):
     events = Event.objects.all().order_by('-date')
@@ -17,28 +18,34 @@ def home(request):
 @require_http_methods(["GET", "POST"])
 def register(request):
     if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists")
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
+
+        if not username or not password:
+            messages.error(request, "Username and password cannot be empty.")
+        elif User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
         else:
             user = User.objects.create_user(username=username, password=password)
             messages.success(request, "Registration successful! Please log in.")
             return redirect('login')
+
     return render(request, 'register.html')
 
 # User login
 @require_http_methods(["GET", "POST"])
 def login_user(request):
     if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
+
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
             return redirect('home')
         else:
             messages.error(request, "Invalid username or password.")
+
     return render(request, 'login.html')
 
 # Logout
@@ -66,13 +73,19 @@ def create_event(request):
             return redirect('admin_dashboard')
     else:
         form = EventForm()
-    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Create', 'today_date': date.today()})
+
+    return render(request, 'home/admin/event_form.html', {
+        'form': form,
+        'action': 'Create',
+        'today_date': date.today()
+    })
 
 # Update event
 @staff_member_required
 @require_http_methods(["GET", "POST"])
 def update_event(request, pk):
     event = get_object_or_404(Event, pk=pk)
+
     if request.method == 'POST':
         form = EventForm(request.POST, request.FILES, instance=event)
         if form.is_valid():
@@ -81,15 +94,23 @@ def update_event(request, pk):
             return redirect('admin_dashboard')
     else:
         form = EventForm(instance=event)
-    return render(request, 'home/admin/event_form.html', {'form': form, 'action': 'Update', 'event': event, 'today_date': date.today()})
+
+    return render(request, 'home/admin/event_form.html', {
+        'form': form,
+        'action': 'Update',
+        'event': event,
+        'today_date': date.today()
+    })
 
 # Delete event
 @staff_member_required
 @require_http_methods(["GET", "POST"])
 def delete_event(request, pk):
     event = get_object_or_404(Event, pk=pk)
+
     if request.method == 'POST':
         event.delete()
         messages.success(request, 'Event deleted successfully.')
         return redirect('admin_dashboard')
+
     return render(request, 'home/admin/confirm_delete.html', {'event': event})

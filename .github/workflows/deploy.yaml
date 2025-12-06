@@ -34,10 +34,10 @@ jobs:
 
 
   # -------------------------------------------------
-  # 2) BUILD DOCKER IMAGE
+  # 1b) PYTEST WITH COVERAGE
   # -------------------------------------------------
-  build:
-    name: Build Docker Image
+  pytest-coverage:
+    name: Run Pytest with Coverage
     runs-on: ubuntu-latest
     needs: pylint
 
@@ -45,20 +45,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build Docker image
-        run: docker build -t mydjangoapp-image .
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-      - name: Save Docker image as artifact
+      - name: Install dependencies
         run: |
-          docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
+          pip install -r requirements.txt
+          pip install pytest pytest-django coverage
+
+      - name: Run Pytest with coverage
+        run: |
+          coverage run -m pytest
+          coverage report -m
+          coverage xml  # optional if you want SonarCloud to use it
 
 
   # -------------------------------------------------
-  # 3) SONARCLOUD ANALYSIS
+  # 2) SONARCLOUD ANALYSIS (moved above Docker build)
   # -------------------------------------------------
   sonarcloud:
     name: SonarCloud Code Analysis
-    needs: build
+    needs: pytest-coverage
     runs-on: ubuntu-latest
     continue-on-error: true
 
@@ -83,6 +92,26 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+
+  # -------------------------------------------------
+  # 3) BUILD DOCKER IMAGE
+  # -------------------------------------------------
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: sonarcloud
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t mydjangoapp-image .
+
+      - name: Save Docker image as artifact
+        run: |
+          docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
 
 
   # -------------------------------------------------
