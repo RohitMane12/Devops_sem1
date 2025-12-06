@@ -13,7 +13,7 @@ class HomeViewsTestCase(TestCase):
         self.user = User.objects.create_user(username='testuser', password='testpass')
         # Staff user
         self.staff_user = User.objects.create_user(username='staffuser', password='staffpass', is_staff=True)
-        # Sample event with all required fields
+        # Sample event
         self.event = Event.objects.create(
             title='Sample Event',
             description='Sample Description',
@@ -63,7 +63,7 @@ class HomeViewsTestCase(TestCase):
     def test_admin_dashboard_non_staff(self):
         self.client.login(username='testuser', password='testpass')
         response = self.client.get(reverse('admin_dashboard'))
-        self.assertEqual(response.status_code, 302)  # redirected for non-staff
+        self.assertEqual(response.status_code, 302)
 
     def test_admin_dashboard_staff(self):
         self.client.login(username='staffuser', password='staffpass')
@@ -86,7 +86,10 @@ class HomeViewsTestCase(TestCase):
             'location': 'Some Location'
         })
         self.assertEqual(response.status_code, 200)
-        self.assertFormError(response, 'form', 'title', 'This field is required.')
+        form = response.context['form']
+        self.assertTrue(form.errors)
+        self.assertIn('title', form.errors)
+        self.assertEqual(form.errors['title'][0], 'This field is required.')
 
     def test_create_event_post_valid(self):
         self.client.login(username='staffuser', password='staffpass')
@@ -115,7 +118,10 @@ class HomeViewsTestCase(TestCase):
             'location': 'Updated Location'
         })
         self.assertEqual(response.status_code, 200)
-        self.assertFormError(response, 'form', 'title', 'This field is required.')
+        form = response.context['form']
+        self.assertTrue(form.errors)
+        self.assertIn('title', form.errors)
+        self.assertEqual(form.errors['title'][0], 'This field is required.')
 
     def test_update_event_post_valid(self):
         self.client.login(username='staffuser', password='staffpass')
