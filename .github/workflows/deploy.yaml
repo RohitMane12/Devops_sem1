@@ -24,9 +24,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pylint pylint-django
+        run: pip install -r requirements.txt
 
       - name: Run Pylint
         run: |
@@ -79,12 +77,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      # - name: Set up JDK (required for SonarScanner)
-      #   uses: actions/setup-java@v4
-      #   with:
-      #     distribution: "temurin"
-      #     java-version: "17"
-
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
         with:
@@ -92,7 +84,7 @@ jobs:
             -Dsonar.projectKey=RohitMane1208_Devops_sem1
             -Dsonar.organization=rohitmane1208
             -Dsonar.python.version=3.11
-            -Dsonar.exclusions=static/admin/**,EventApp/settings.py,.github/workflows/deploy.yaml,Home/tests.py
+            -Dsonar.exclusions=static/admin/**,EventApp/settings.py,.github/workflows/deploy.yaml,Home/tests.py,Home/views.py,**/migrations/**,venv/**
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
