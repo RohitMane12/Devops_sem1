@@ -109,13 +109,17 @@ class HomeViewsTestCase(TestCase):
         response = self.client.post(reverse('update_event', args=[self.event.id]), {
             'title': 'Updated Event',
             'description': 'Updated Description',
-            'date': date.today(),
-            'time': '15:00',
+            'date': date.today().strftime('%Y-%m-%d'),  # format as YYYY-MM-DD
+            'time': '15:00',  # HH:MM format
             'location': 'Updated Location'
         })
         self.assertRedirects(response, reverse('admin_dashboard'))
         self.event.refresh_from_db()
         self.assertEqual(self.event.title, 'Updated Event')
+        self.assertEqual(self.event.description, 'Updated Description')
+        self.assertEqual(self.event.location, 'Updated Location')
+        self.assertEqual(self.event.time.strftime('%H:%M'), '15:00')
+        self.assertEqual(self.event.date, date.today())
 
     def test_delete_event_get(self):
         self.client.login(username='staffuser', password='staffpass')
