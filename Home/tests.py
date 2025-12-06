@@ -2,8 +2,9 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from .models import Event
-from datetime import date, time
+from datetime import date
 from django.contrib.messages import get_messages
+from django.utils import timezone
 
 class HomeViewsTestCase(TestCase):
 
@@ -17,7 +18,7 @@ class HomeViewsTestCase(TestCase):
             title='Sample Event',
             description='Sample Description',
             date=date.today(),
-            time=time(10, 0),
+            time=timezone.now().time(),
             location='Sample Location'
         )
         self.client = Client()
@@ -77,7 +78,13 @@ class HomeViewsTestCase(TestCase):
 
     def test_create_event_post_invalid(self):
         self.client.login(username='staffuser', password='staffpass')
-        response = self.client.post(reverse('create_event'), {'title': ''})  # missing required fields
+        response = self.client.post(reverse('create_event'), {
+            'title': '',  # missing
+            'description': 'Some description',
+            'date': date.today().strftime('%Y-%m-%d'),
+            'time': '12:00',
+            'location': 'Some Location'
+        })
         self.assertEqual(response.status_code, 200)
         self.assertFormError(response, 'form', 'title', 'This field is required.')
 
@@ -86,7 +93,7 @@ class HomeViewsTestCase(TestCase):
         response = self.client.post(reverse('create_event'), {
             'title': 'New Event',
             'description': 'Description',
-            'date': date.today(),
+            'date': date.today().strftime('%Y-%m-%d'),
             'time': '12:00',
             'location': 'Location'
         })
@@ -100,7 +107,13 @@ class HomeViewsTestCase(TestCase):
 
     def test_update_event_post_invalid(self):
         self.client.login(username='staffuser', password='staffpass')
-        response = self.client.post(reverse('update_event', args=[self.event.id]), {'title': ''})
+        response = self.client.post(reverse('update_event', args=[self.event.id]), {
+            'title': '',  # missing
+            'description': 'Updated description',
+            'date': date.today().strftime('%Y-%m-%d'),
+            'time': '12:00',
+            'location': 'Updated Location'
+        })
         self.assertEqual(response.status_code, 200)
         self.assertFormError(response, 'form', 'title', 'This field is required.')
 
@@ -109,8 +122,8 @@ class HomeViewsTestCase(TestCase):
         response = self.client.post(reverse('update_event', args=[self.event.id]), {
             'title': 'Updated Event',
             'description': 'Updated Description',
-            'date': date.today().strftime('%Y-%m-%d'),  # format as YYYY-MM-DD
-            'time': '15:00',  # HH:MM format
+            'date': date.today().strftime('%Y-%m-%d'),
+            'time': '15:00',
             'location': 'Updated Location'
         })
         self.assertRedirects(response, reverse('admin_dashboard'))
