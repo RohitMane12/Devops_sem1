@@ -105,8 +105,8 @@ jobs:
       - name: Build Docker image
         run: docker build -t mydjangoapp-image .
 
-      - name: Save Docker image as artifact
-        run: docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
+      # - name: Save Docker image as artifact
+      #   run: docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
 
 
   # -------------------------------------------------
