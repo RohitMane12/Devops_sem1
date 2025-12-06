@@ -92,7 +92,7 @@ jobs:
             -Dsonar.projectKey=RohitMane1208_Devops_sem1
             -Dsonar.organization=rohitmane1208
             -Dsonar.python.version=3.11
-            -Dsonar.exclusions=static/admin/**,EventApp/settings.py,.github/workflows/deploy.yaml,EventApp/Home/tests.py
+            -Dsonar.exclusions=static/admin/**,EventApp/settings.py,.github/workflows/deploy.yaml,Home/tests.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
