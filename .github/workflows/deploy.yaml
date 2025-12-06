@@ -76,12 +76,14 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Set up JDK (required for SonarScanner)
-        uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "17"
+          fetch-depth: 0
+
+      # - name: Set up JDK (required for SonarScanner)
+      #   uses: actions/setup-java@v4
+      #   with:
+      #     distribution: "temurin"
+      #     java-version: "17"
 
       - name: SonarCloud Scan
         uses: SonarSource/sonarcloud-github-action@v2
