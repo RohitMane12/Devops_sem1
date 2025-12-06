@@ -71,6 +71,7 @@ def create_event(request):
             form.save()
             messages.success(request, 'Event created successfully.')
             return redirect('admin_dashboard')
+        # If form is invalid, fall through to render with errors
     else:
         form = EventForm()
 
@@ -92,6 +93,7 @@ def update_event(request, pk):
             form.save()
             messages.success(request, 'Event updated successfully.')
             return redirect('admin_dashboard')
+        # If form is invalid, fall through to render with errors
     else:
         form = EventForm(instance=event)
 
