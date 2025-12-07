@@ -1,4 +1,4 @@
-name: EB Docker SonarCloud Analysis Deploy CICD Pipeline ZAP
+name: EB Docker SonarCloud Analysis Deploy CICD Pipeline
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
 
 
   
-  # 1b) PYTEST WITH COVERAGE
+  # 2) PYTEST WITH COVERAGE
   
   pytest-coverage:
     name: Run Pytest with Coverage
@@ -63,7 +63,7 @@ jobs:
           if-no-files-found: ignore
 
   
-  # 2) SONARCLOUD ANALYSIS
+  # 3) SONARCLOUD ANALYSIS
   
   sonarcloud:
     name: SonarCloud Code Analysis
@@ -91,7 +91,7 @@ jobs:
 
 
   
-  # 3) BUILD DOCKER IMAGE
+  # 4) BUILD DOCKER IMAGE
   
   build:
     name: Build Docker Image
@@ -108,7 +108,7 @@ jobs:
 
 
   
-  # 4) DEPLOY TO AWS ELASTIC BEANSTALK
+  # 5) DEPLOY TO AWS ELASTIC BEANSTALK
  
   deploy:
     name: Deploy to Elastic Beanstalk
@@ -137,7 +137,7 @@ jobs:
   
   
   
-  # 4) OWASP ZAP SECURITY SCAN
+  # 6) OWASP ZAP SECURITY SCAN
  
   owasp-zap:
     name: OWASP ZAP Security Scan
