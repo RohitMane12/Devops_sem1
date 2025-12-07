@@ -22,7 +22,7 @@ class HomeViewsTestCase(TestCase):
             location='Sample Location'
         )
         self.client = Client()
-
+    # Test cases
     def test_home_view(self):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
@@ -111,7 +111,7 @@ class HomeViewsTestCase(TestCase):
     def test_update_event_post_invalid(self):
         self.client.login(username='staffuser', password='staffpass')
         response = self.client.post(reverse('update_event', args=[self.event.id]), {
-            'title': '',  # missing
+            'title': '',
             'description': 'Updated description',
             'date': date.today().strftime('%Y-%m-%d'),
             'time': '12:00',
