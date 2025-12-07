@@ -7,9 +7,9 @@ on:
 
 jobs:
 
-  # -------------------------------------------------
-  # 1) PYLINT JOB (NEWLY ADDED)
-  # -------------------------------------------------
+  
+  # 1) PYLINT JOB
+  
   pylint:
     name: Lint Code (pylint)
     runs-on: ubuntu-latest
@@ -31,9 +31,9 @@ jobs:
           pylint Home EventApp --exit-zero
 
 
-  # -------------------------------------------------
+  
   # 1b) PYTEST WITH COVERAGE
-  # -------------------------------------------------
+  
   pytest-coverage:
     name: Run Pytest with Coverage
     runs-on: ubuntu-latest
@@ -62,9 +62,9 @@ jobs:
           path: coverage.xml
           if-no-files-found: ignore
 
-  # -------------------------------------------------
-  # 2) SONARCLOUD ANALYSIS (moved above Docker build)
-  # -------------------------------------------------
+  
+  # 2) SONARCLOUD ANALYSIS
+  
   sonarcloud:
     name: SonarCloud Code Analysis
     needs: pytest-coverage
@@ -90,9 +90,9 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
 
-  # -------------------------------------------------
+  
   # 3) BUILD DOCKER IMAGE
-  # -------------------------------------------------
+  
   build:
     name: Build Docker Image
     runs-on: ubuntu-latest
@@ -105,13 +105,11 @@ jobs:
       - name: Build Docker image
         run: docker build -t mydjangoapp-image .
 
-      # - name: Save Docker image as artifact
-      #   run: docker save mydjangoapp-image | gzip > mydjangoapp-image.tar.gz
 
 
-  # -------------------------------------------------
+  
   # 4) DEPLOY TO AWS ELASTIC BEANSTALK
-  # -------------------------------------------------
+ 
   deploy:
     name: Deploy to Elastic Beanstalk
     needs: [build, sonarcloud]
@@ -138,9 +136,9 @@ jobs:
           deployment_package: application.zip
   
   
-  # -------------------------------------------------
+  
   # 4) OWASP ZAP SECURITY SCAN
-  # -------------------------------------------------
+ 
   owasp-zap:
     name: OWASP ZAP Security Scan
     needs: deploy
