@@ -13,9 +13,3 @@ class EventForm(forms.ModelForm):
             'location': forms.TextInput(attrs={'class': 'form-control'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows':4}),
         }
-        
-    # def clean_date(self):
-    #     event_date = self.cleaned_data.get('date')
-    #     if event_date < date.today():
-    #         raise forms.ValidationError("Event date cannot be in the past.")
-    #     return event_date
