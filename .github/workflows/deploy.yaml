@@ -1,4 +1,4 @@
-name: EB Docker SonarCloud Analysis Deploy CICD Pipeline ZAP
+name: EB Docker SonarCloud Analysis Deploy CICD Pipeline
 
 on:
   push:
